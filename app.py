@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 import requests
 from geopy.geocoders import Nominatim
+from geopy.exc import GeocoderTimedOut, GeocoderUnavailable
 from pdf_report import generate_pdf
 
 # ------------------------------
@@ -41,13 +42,20 @@ def get_real_time_aqi(lat, lon):
 # ------------------------------
 # GEOCODING
 # ------------------------------
-@st.cache_data
+@st.cache_data(ttl=86400)
 def geocode_city(city):
-    geolocator = Nominatim(
-        user_agent="aqi_app",
-        timeout=10
-    )
-    return geolocator.geocode(city)
+    try:
+        geolocator = Nominatim(
+            user_agent="aqi_app",
+            timeout=10
+        )
+
+        location = geolocator.geocode(city)
+
+        return location
+
+    except (GeocoderTimedOut, GeocoderUnavailable):
+        return None
 
 # ------------------------------
 # SIDEBAR
@@ -82,8 +90,15 @@ lat, lon = None, None
 
 if city_input:
     loc = geocode_city(city_input)
+
     if loc:
-        lat, lon = float(loc.latitude), float(loc.longitude)
+        lat = float(loc.latitude)
+        lon = float(loc.longitude)
+    else:
+        st.warning(
+            "Unable to find the city or connect to "
+            "the location service. Please try again."
+        )
 
 # ------------------------------
 # LIVE AQI SECTION
