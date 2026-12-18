@@ -43,7 +43,10 @@ def get_real_time_aqi(lat, lon):
 # ------------------------------
 @st.cache_data
 def geocode_city(city):
-    geolocator = Nominatim(user_agent="aqi_app")
+    geolocator = Nominatim(
+        user_agent="aqi_app",
+        timeout=10
+    )
     return geolocator.geocode(city)
 
 # ------------------------------
