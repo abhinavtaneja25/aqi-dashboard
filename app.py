@@ -3,7 +3,12 @@ import pandas as pd
 import plotly.express as px
 import requests
 from geopy.geocoders import Nominatim
-from geopy.exc import GeocoderTimedOut, GeocoderUnavailable
+from geopy.exc import (
+    GeocoderTimedOut,
+    GeocoderUnavailable,
+    GeocoderInsufficientPrivileges,
+    GeocoderRateLimited
+)
 from pdf_report import generate_pdf
 
 # ------------------------------
@@ -54,9 +59,13 @@ def geocode_city(city):
 
         return location
 
-    except (GeocoderTimedOut, GeocoderUnavailable):
+    except (
+        GeocoderTimedOut,
+        GeocoderUnavailable,
+        GeocoderInsufficientPrivileges,
+        GeocoderRateLimited
+    ):
         return None
-
 # ------------------------------
 # SIDEBAR
 # ------------------------------
